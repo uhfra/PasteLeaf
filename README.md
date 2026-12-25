@@ -18,7 +18,7 @@ Paste plain Markdown into the left pane. For example:
 | Flashcards | 8/10 |
 ```
 
-**Save tables** produces two tab-separated columns, including the header. Multiple tables are separated by a blank row. Cells starting with =, +, - or @ get a leading apostrophe, including negative numbers. Review untrusted data before importing. Rich copy preserves table structure but does not apply the TSV safeguard.
+**Copy tables** puts just the tables on the clipboard for pasting into a spreadsheet. If clipboard access is blocked, use **Save tables (.tsv)** to download the same data. In this example both options produce two tab-separated columns, including the header. Multiple tables are separated by a blank row. Cells starting with =, +, - or @ get a leading apostrophe, including negative numbers. Review untrusted data before importing. Rich copy preserves table structure but does not apply the TSV safeguard.
 
 ## Scope
 

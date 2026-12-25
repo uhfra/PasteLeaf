@@ -25,6 +25,7 @@ button:disabled{opacity:.55;cursor:default}
 .primary{color:white;background:#165944}
 :focus-visible{outline:3px solid #d89110;outline-offset:-3px}
 footer{margin-top:18px}
+footer>div{display:flex;flex-wrap:wrap;gap:8px}
 small,output{color:#406253;font-size:14px}
 @media(max-width:760px){main{grid-template-columns:1fr}textarea,article{height:290px}}
 @media print{body{padding:0}header,body>h1,footer,section:first-child,nav{display:none}main{display:block}section,article{overflow:visible;height:auto;border:0}}
@@ -49,7 +50,7 @@ small,output{color:#406253;font-size:14px}
 <section><nav>Preview <button class="primary" id="rich">Copy formatted</button></nav>
 <article id="preview" aria-label="Formatted text" tabindex="0"></article></section>
 </main>
-<footer><div><button id="plain">Copy text</button> <button id="tsv">Save tables (.tsv)</button> <button id="print">Print / PDF</button></div>
+<footer><div><button id="plain">Copy text</button> <button id="copyTables">Copy tables</button> <button id="tsv">Save tables (.tsv)</button> <button id="print">Print / PDF</button></div>
 <output id="status" role="status"></output></footer>
 <script id="parser">
 function escapeHTML(s) {
@@ -122,7 +123,7 @@ function render(){
   const result=convert(source.value);
   tables=result.tables;
   preview.innerHTML=result.html;
-  byId('tsv').disabled=!tables.length;
+  for(const key of ['copyTables','tsv']) byId(key).disabled=!tables.length;
   for(const key of ['rich','plain','print']) byId(key).disabled=!result.html;
   message.textContent=source.value.trim()?source.value.length+' characters · '+tables.length+(tables.length===1?' table':' tables'):'Paste text to start';
 }
@@ -146,6 +147,14 @@ byId('clear').onclick=()=>{source.value='';render();source.focus()};
 byId('sample').onclick=()=>{if(!source.value || confirm('Replace the current text with the example?')){source.value=source.defaultValue;render()}};
 byId('plain').onclick=()=>copy(false);
 byId('rich').onclick=()=>copy(true);
+byId('copyTables').onclick=async()=>{
+  try{
+    await navigator.clipboard.writeText(spreadsheet(tables));
+    message.textContent='Tables copied for spreadsheets';
+  }catch{
+    message.textContent='Clipboard unavailable. Use Save tables (.tsv) instead.';
+  }
+};
 byId('tsv').onclick=()=>{
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob(['\ufeff',spreadsheet(tables)],{type:'text/tab-separated-values'}));
