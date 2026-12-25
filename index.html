@@ -93,13 +93,15 @@ function convert(source) {
       blocks.push('<'+tag+'>'+inline(heading[2])+'</'+tag+'>');
       continue;
     }
-    const marker=/^[-*+]\s+/.test(line)?/^[-*+]\s+/:/^\d+\.\s+/;
+    const marker=/^[-*+]\s+/.test(line)?/^[-*+]\s+/:/^(\d{1,9})\.\s+/;
     if(marker.test(line)) {
       const tag=/^\d/.test(line)?'ol':'ul';
+      const start=tag==='ol'?Number(line.match(marker)[1]):1;
       const items=[];
       do { items.push('<li>'+inline(lines[i].trim().replace(marker,''))+'</li>'); }
       while(marker.test(lines[i+1]?.trim()||'') && ++i);
-      blocks.push('<'+tag+'>'+items.join('')+'</'+tag+'>');
+      const attribute=start===1?'':' start="'+start+'"';
+      blocks.push('<'+tag+attribute+'>'+items.join('')+'</'+tag+'>');
     } else blocks.push('<p>'+inline(line)+'</p>');
   }
   return {html:blocks.join('\n'),tables};

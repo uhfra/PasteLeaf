@@ -25,6 +25,18 @@ test('irregular rows stay visible',()=>{
 test('mixed lists',()=>{
   assert.equal(convert('- a\n- b\n1. c').html,'<ul><li>a</li><li>b</li></ul>\n<ol><li>c</li></ol>');
 });
+test('ordered lists preserve the first number',()=>{
+  assert.equal(convert('7. Review\n8. Publish').html,'<ol start="7"><li>Review</li><li>Publish</li></ol>');
+  assert.equal(convert('01. First\n7. Still second').html,'<ol><li>First</li><li>Still second</li></ol>');
+  assert.equal(convert('0. Zero').html,'<ol start="0"><li>Zero</li></ol>');
+});
+test('ordered list markers fit within nine digits',()=>{
+  assert.equal(convert('999999999. Last').html,'<ol start="999999999"><li>Last</li></ol>');
+  assert.equal(convert('1000000000. Text').html,'<p>1000000000. Text</p>');
+});
+test('ordinary bullets have no start attribute',()=>{
+  assert.equal(convert('- Review\n+ Publish').html,'<ul><li>Review</li><li>Publish</li></ul>');
+});
 test('code preserves symbols',()=>{
   assert.match(convert('```\n**x** <p>\n```').html,/\*\*x\*\* &lt;p&gt;/);
 });
