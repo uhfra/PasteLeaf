@@ -44,3 +44,34 @@ test('spreadsheet prefixes',()=>{
   assert.equal(spreadsheet([[[' =1+1','@test','+1','-2']]]),"'=1+1\t'@test\t'+1\t'-2");
 });
 test('empty input',()=>assert.equal(convert('  ').html,''));
+
+function tableUI(writeText){
+  const elements=Object.fromEntries([...page.matchAll(/id="([^"]+)"/g)].map(([,id])=>[id,{}]));
+  elements.source.value=page.match(/<textarea[^>]*>([\s\S]*?)<\/textarea>/)[1];
+  const ui=vm.createContext({
+    document:{getElementById:id=>elements[id]},
+    navigator:{clipboard:{writeText}}
+  });
+  for(const part of parts) vm.runInContext(part[1],ui);
+  return elements;
+}
+test('Copy tables copies only the sample table and follows edits',async()=>{
+  const writes=[];
+  const {source,copyTables,tsv}=tableUI(text=>writes.push(text));
+  await copyTables.onclick();
+  assert.equal(writes[0],'Method\tTime\tRecall\r\nReading\t15 min\t6 / 10\r\nFlashcards\t15 min\t8 / 10');
+  source.value='Prose only';
+  source.oninput();
+  assert.equal(copyTables.disabled,true);
+  assert.equal(tsv.disabled,true);
+  source.value='A|B\n---|---\n=1+1|+2\n\nParagraph\n\nC|D\n---|---\n@x|-3';
+  source.oninput();
+  assert.equal(copyTables.disabled,false);
+  await copyTables.onclick();
+  assert.equal(writes[1],"A\tB\r\n'=1+1\t'+2\r\n\r\nC\tD\r\n'@x\t'-3");
+});
+test('Copy tables reports clipboard denial and offers the TSV download',async()=>{
+  const {copyTables,status}=tableUI(async()=>{throw new Error('denied')});
+  await copyTables.onclick();
+  assert.match(status.textContent,/Clipboard unavailable.*Save tables/);
+});
